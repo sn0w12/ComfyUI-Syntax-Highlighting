@@ -112,7 +112,8 @@ const overlayStyleProperties = [
     "border-radius", "box-sizing", "font", "font-family", "font-size", "font-style",
     "font-variant", "font-weight", "letter-spacing", "line-height", "padding",
     "text-align", "text-indent", "text-rendering", "text-transform", "white-space",
-    "word-spacing", "overflow-x", "overflow-y",
+    "word-spacing", "overflow-x", "overflow-y", "overflow-wrap", "word-break",
+    "tab-size", "scrollbar-gutter", "hyphens", "text-wrap",
 ];
 
 export function copyPresentationStyles(sourceEl, targetEl) {
@@ -126,13 +127,14 @@ export function copyPresentationStyles(sourceEl, targetEl) {
 export function setOverlayPosition(inputEl, overlayEl) {
     if (!inputEl || !overlayEl || !document.contains(inputEl)) return;
     const textareaStyle = window.getComputedStyle(inputEl);
+    const isVueNode = !!inputEl.closest(".lg-node-widgets");
     requestAnimationFrame(() => {
         const newPosition = {
             left: textareaStyle.left,
             top: textareaStyle.top,
             width: textareaStyle.width,
             height: textareaStyle.height,
-            display: textareaStyle.display,
+            display: isVueNode ? "block" : textareaStyle.display,
             transform: textareaStyle.transform,
             transformOrigin: textareaStyle.transformOrigin,
         };
@@ -148,6 +150,9 @@ export function setOverlayStyle(inputEl, overlayEl) {
     copyPresentationStyles(inputEl, overlayEl);
     overlayEl.style.position = "absolute";
     overlayEl.style.zIndex = "1";
+    if (inputEl.closest(".lg-node-widgets")) {
+        overlayEl.style.display = "block";
+    }
     overlayEl.style.pointerEvents = "auto";
     overlayEl.style.color = "transparent";
     overlayEl.style.whiteSpace = "pre-wrap";

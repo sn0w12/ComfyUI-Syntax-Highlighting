@@ -105,9 +105,12 @@ function setTextColors(inputEl, overlayEl) {
 }
 
 export function enhanceTextarea(textarea) {
+    const isSupported =
+        textarea.closest(".dom-widget") ||
+        textarea.closest(".lg-node-widgets");
     if (
         enhancedTextareas.has(textarea) ||
-        !textarea.closest(".dom-widget") ||
+        !isSupported ||
         textarea.closest(".widget-markdown")
     ) {
         return;
@@ -192,9 +195,17 @@ export function enhanceTextarea(textarea) {
         characterData: true,
     });
 
+    const resizeObserver = new ResizeObserver(() => {
+        setOverlayPosition(textarea, overlayEl);
+        setOverlayStyle(textarea, overlayEl);
+    });
+    resizeObserver.observe(textarea);
+
     const parentObserver = new MutationObserver(() => {
         if (!document.contains(textarea)) {
             overlayEl.remove();
+            resizeObserver.disconnect();
+            parentObserver.disconnect();
         }
     });
 

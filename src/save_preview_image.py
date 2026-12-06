@@ -41,7 +41,7 @@ class SavePreviewImage:
             "hidden": {"prompt": "PROMPT", "extra_pnginfo": "EXTRA_PNGINFO"},
         }
 
-    RETURN_TYPES = ()
+    RETURN_TYPES = ("IMAGE",)
     FUNCTION = "save_images"
 
     OUTPUT_NODE = True
@@ -107,4 +107,4 @@ class SavePreviewImage:
             img.save(os.path.join(full_output_folder, temp_file), pnginfo=metadata, compress_level=self.compress_level)
             results.append({"filename": temp_file, "subfolder": temp_subfolder, "type": self.type})
 
-        return {"ui": {"images": results}}
+        return {"ui": {"images": results}}, images

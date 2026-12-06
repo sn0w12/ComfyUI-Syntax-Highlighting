@@ -4,8 +4,8 @@ function defaultFavoriteInfo(value) {
     return { key, label: key };
   }
 
-  if (value.includes("\\")) {
-    const parts = value.split("\\");
+  if (value.includes("\\") || value.includes("/")) {
+    const parts = value.split(/[\\/]/);
     const key = parts[parts.length - 1];
     return { key, label: key };
   }

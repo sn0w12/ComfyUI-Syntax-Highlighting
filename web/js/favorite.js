@@ -16,7 +16,10 @@ app.registerExtension({
             const menuItems = [];
 
             node.widgets?.forEach((widget) => {
-                if (widget.type === "combo") {
+                const isComboLike =
+                    widget.type === "combo" ||
+                    typeof widget.options?.getFavoriteInfo === "function";
+                if (isComboLike) {
                     if (
                         widget.value &&
                         typeof widget.value === "object" &&
