@@ -1,7 +1,6 @@
-// Stupid amount of backtracking to make sure we get to the root.
-import { app } from "../../../../../../../../../../../../../../../../scripts/app.js";
-import { api } from "../../../../../../../../../../../../../../../../scripts/api.js";
-import { $el } from "../../../../../../../../../../../../../../../../scripts/ui.js";
+const { app } = window.comfyAPI.app;
+const { api } = window.comfyAPI.api;
+const { $el } = window.comfyAPI.ui;
 
 export const settingsHelpers = {};
 class CustomSettingTypes {

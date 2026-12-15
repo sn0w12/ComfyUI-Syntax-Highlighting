@@ -2,7 +2,7 @@ import { getFavorites } from "./manager.js";
 import { settingsHelper, API_PREFIX } from "../settings.js";
 import { hexToRgb } from "../util.js";
 import { addPreviewImage, removeAllPreviewImages } from "./previewImage.js";
-import { app } from "../../../../scripts/app.js";
+const { app } = window.comfyAPI.app;
 
 let contextMenuObserver = null;
 const originalSelectValues = new WeakMap();

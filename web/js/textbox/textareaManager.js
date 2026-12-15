@@ -10,7 +10,7 @@ import {
 } from "./styleUtils.js";
 import { addTooltips } from "./tooltipManager.js";
 import { attachTagAutocomplete } from "./autocomplete.js";
-import { api } from "../../../../scripts/api.js";
+const { api } = window.comfyAPI.api;
 
 const enhancedTextareas = new WeakSet();
 

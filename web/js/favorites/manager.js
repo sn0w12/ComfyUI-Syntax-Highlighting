@@ -1,6 +1,6 @@
 import { settingsHelper } from "../settings.js";
 import { SettingsHelper } from "../settings/ComfyHelper.js";
-import { api } from "../../../../scripts/api.js";
+const { api } = window.comfyAPI.api;
 
 let favoritesCache = null;
 

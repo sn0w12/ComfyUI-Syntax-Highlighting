@@ -1,7 +1,7 @@
 import { config } from "./textbox/state.js";
 import { enhanceTextarea, syncText } from "./textbox/textareaManager.js";
 import { setOverlayStyle } from "./textbox/styleUtils.js";
-import { api } from "../../../scripts/api.js";
+const { api } = window.comfyAPI.api;
 import { settingsHelper } from "./settings.js";
 
 const sharedStyle = document.createElement("style");

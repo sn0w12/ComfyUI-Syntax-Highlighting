@@ -1,5 +1,5 @@
 import { settingsHelper } from "./settings.js";
-import { app } from "../../../scripts/app.js";
+const { app } = window.comfyAPI.app;
 import { getFavorites, toggleFavourite } from "./favorites/manager.js";
 import { initializeContextMenuObserver } from "./favorites/contextMenu.js";
 import { resolveComboFavorite } from "./favorites/publicApi.js";
