@@ -14,6 +14,7 @@ Syntax highlighting and other quality of life improvements for ComfyUI.
         -   Incorrect embedding highlighting.
     -   Duplicate tag highlighting.
     -   Unclosed span highlighting.
+-   Booru tag autocomplete in multiline textboxes, for legacy and Vue nodes.
 -   Favorite combo values.
 -   Preview images for combo values.
 
@@ -63,6 +64,18 @@ The `toString()` `parent::{child|child}` format is still supported as a fallback
 | Textbox Colors         | Multiline text           | A list of either rgb or hex colors, one color per line.                                        |
 | Textbox Highlight Type | Combo (Strength/Nesting) | If strength, only the first and last colors will be used. If nesting, all colors will be used. |
 | Tag Tooltips           | Boolean                  | When hovering over a tag in a textbox, show the tag's tooltip.                                 |
+
+### Autocomplete
+
+| Setting Name                             | Type          | Description                                                          |
+| ---------------------------------------- | ------------- | -------------------------------------------------------------------- |
+| Tag Autocomplete                         | Boolean       | Show booru tag suggestions while typing in multiline textboxes.      |
+| Tag Autocomplete Max Suggestions        | Slider (1-50) | Maximum number of tag suggestions to show.                           |
+| Tag Autocomplete Auto Comma              | Boolean       | Insert a comma after a selected tag when one is not already present. |
+| Tag Autocomplete Replace Underscores     | Boolean       | Insert spaces instead of underscores in selected tags.              |
+| Tag Autocomplete Insert On Tab           | Boolean       | Insert the selected suggestion when pressing Tab.                    |
+| Tag Autocomplete Insert On Enter         | Boolean       | Insert the selected suggestion when pressing Enter.                  |
+| Tag Autocomplete Include LoRAs           | Boolean       | Include installed LoRAs in tag suggestions.                          |
 
 ### Combo
 

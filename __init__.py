@@ -1,6 +1,9 @@
+import asyncio
 import json
+import lzma
 import os
 import re
+import threading
 from pathlib import Path
 from urllib.parse import quote
 import folder_paths
@@ -24,6 +27,66 @@ NODE_DISPLAY_NAME_MAPPINGS = {
 
 
 image_index = {}
+
+TAGS_PATH = Path(__file__).resolve().parent / "web" / "tags.txt.xz"
+tags_cache = None
+tags_lock = threading.Lock()
+
+
+def load_tags():
+    global tags_cache
+    if tags_cache is not None:
+        return tags_cache
+    with tags_lock:
+        if tags_cache is not None:
+            return tags_cache
+        tags = []
+        with lzma.open(TAGS_PATH, "rt", encoding="utf-8") as f:
+            for line in f:
+                name, sep, count = line.rstrip("\r\n").rpartition(",")
+                if not sep:
+                    continue
+                tags.append((name.lower(), name, int(count)))
+        tags_cache = tuple(tags)
+    return tags_cache
+
+
+def suggest_tags(query, limit=20):
+    needle = query.strip().lower().replace(" ", "_")
+    if not needle:
+        return []
+    limit = max(1, min(limit, 100))
+
+    priority_matches = []
+    prefix_matches = []
+    includes_matches = []
+    for lower_name, name, count in load_tags():
+        if lower_name == needle:
+            continue
+        pos = lower_name.find(needle)
+        if pos == -1:
+            continue
+        entry = {"text": name, "priority": count}
+        if count:
+            priority_matches.append(entry)
+        elif pos == 0:
+            prefix_matches.append(entry)
+        else:
+            includes_matches.append(entry)
+
+    top_count = int(len(priority_matches) * 0.2)
+    result = []
+    for group in (
+        priority_matches[:top_count],
+        prefix_matches,
+        priority_matches[top_count:],
+        includes_matches,
+    ):
+        for entry in group:
+            result.append(entry)
+            if len(result) >= limit:
+                return result
+    return result
 
 
 def load_image_index():
@@ -94,6 +157,16 @@ async def get_loras(request):
 async def get_embeddings(request):
     embeddings = folder_paths.get_filename_list("embeddings")
     return web.json_response(list(map(lambda a: os.path.splitext(a)[0], embeddings)))
+
+
+@PromptServer.instance.routes.get(f"{API_PREFIX}/tags")
+async def get_tags(request):
+    query = request.query.get("q", "")
+    try:
+        limit = int(request.query.get("limit", 20))
+    except ValueError:
+        limit = 20
+    return web.json_response({"tags": await asyncio.to_thread(suggest_tags, query, limit)})
 
 
 @PromptServer.instance.routes.get(f"{API_PREFIX}/enabled")

@@ -9,6 +9,7 @@ import {
     setOverlayStyle,
 } from "./styleUtils.js";
 import { addTooltips } from "./tooltipManager.js";
+import { attachTagAutocomplete } from "./autocomplete.js";
 import { api } from "../../../../scripts/api.js";
 
 const enhancedTextareas = new WeakSet();
@@ -136,6 +137,7 @@ export function enhanceTextarea(textarea) {
     setOverlayStyle(textarea, overlayEl);
     setTextColors(textarea, overlayEl);
     addTooltips(textarea);
+    const detachAutocomplete = attachTagAutocomplete(textarea);
 
     textarea.addEventListener("scroll", () => {
         overlayEl.scrollTop = textarea.scrollTop;
@@ -204,6 +206,7 @@ export function enhanceTextarea(textarea) {
     const parentObserver = new MutationObserver(() => {
         if (!document.contains(textarea)) {
             overlayEl.remove();
+            detachAutocomplete();
             resizeObserver.disconnect();
             parentObserver.disconnect();
         }
