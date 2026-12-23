@@ -23,6 +23,48 @@ function compareSpecificity(left, right) {
     return 0;
 }
 
+const DEFAULT_OVERLAY_BACKGROUND = "var(--comfy-input-bg)";
+
+// Split a selector list on top-level commas only, so commas inside
+// :is(), :where(), :not() or attribute values don't break selectors apart.
+function splitSelectorList(selectorText) {
+    const parts = [];
+    let depth = 0;
+    let quote = null;
+    let start = 0;
+    for (let index = 0; index < selectorText.length; index += 1) {
+        const char = selectorText[index];
+        if (char === "\\") {
+            index += 1;
+        } else if (quote) {
+            if (char === quote) quote = null;
+        } else if (char === '"' || char === "'") {
+            quote = char;
+        } else if (char === "(" || char === "[") {
+            depth += 1;
+        } else if (char === ")" || char === "]") {
+            depth -= 1;
+        } else if (char === "," && depth === 0) {
+            parts.push(selectorText.slice(start, index));
+            start = index + 1;
+        }
+    }
+    parts.push(selectorText.slice(start));
+    return parts;
+}
+
+function safeMatches(element, selector) {
+    try {
+        return element.matches(selector);
+    } catch (error) {
+        return false;
+    }
+}
+
+function isTransparent(color) {
+    return !color || color === "transparent" || color === "rgba(0, 0, 0, 0)";
+}
+
 export function getAuthoredBackgroundColorValue(element, computedStyle) {
     const originalBackgroundColor = originalTextareaBackgroundColors.get(element);
     if (originalBackgroundColor?.value) {
@@ -39,9 +81,9 @@ export function getAuthoredBackgroundColorValue(element, computedStyle) {
             return;
         }
 
-        rule.selectorText.split(",").forEach((selectorPart) => {
+        splitSelectorList(rule.selectorText).forEach((selectorPart) => {
             const selector = selectorPart.trim();
-            if (!selector || !element.matches(selector)) {
+            if (!selector || !safeMatches(element, selector)) {
                 return;
             }
 
@@ -100,7 +142,14 @@ export function getAuthoredBackgroundColorValue(element, computedStyle) {
         }
     });
 
-    return winningMatch?.value || computedStyle.getPropertyValue("background-color").trim();
+    if (winningMatch?.value) {
+        return winningMatch.value;
+    }
+
+    // The textarea is made transparent once enhanced, so its computed
+    // background is usually our own override; never copy that to the overlay.
+    const computedBackground = computedStyle.getPropertyValue("background-color").trim();
+    return isTransparent(computedBackground) ? DEFAULT_OVERLAY_BACKGROUND : computedBackground;
 }
 
 export function refreshAuthoredBackgroundColor(element) {
