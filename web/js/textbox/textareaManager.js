@@ -12,7 +12,16 @@ import { addTooltips } from "./tooltipManager.js";
 import { attachTagAutocomplete } from "./autocomplete.js";
 const { api } = window.comfyAPI.api;
 
-const enhancedTextareas = new WeakSet();
+// Maps each enhanced textarea to its overlay and lifecycle hooks, so an
+// enhanced textarea that is re-added to the DOM (e.g. after switching
+// workflow tabs) gets its overlay back instead of being skipped.
+const enhancedTextareas = new WeakMap();
+
+function reattachTextarea(textarea) {
+    const state = enhancedTextareas.get(textarea);
+    if (!state || !textarea.parentNode) return;
+    state.attach();
+}
 
 export function syncText(inputEl, overlayEl, tries = 1) {
     const text = inputEl.value;
@@ -109,14 +118,13 @@ export function enhanceTextarea(textarea) {
     const isSupported =
         textarea.closest(".dom-widget") ||
         textarea.closest(".lg-node-widgets");
-    if (
-        enhancedTextareas.has(textarea) ||
-        !isSupported ||
-        textarea.closest(".widget-markdown")
-    ) {
+    if (enhancedTextareas.has(textarea)) {
+        reattachTextarea(textarea);
         return;
     }
-    enhancedTextareas.add(textarea);
+    if (!isSupported || textarea.closest(".widget-markdown")) {
+        return;
+    }
 
     const overlayEl = document.createElement("div");
     overlayEl.className = "input-overlay";
@@ -137,7 +145,7 @@ export function enhanceTextarea(textarea) {
     setOverlayStyle(textarea, overlayEl);
     setTextColors(textarea, overlayEl);
     addTooltips(textarea);
-    const detachAutocomplete = attachTagAutocomplete(textarea);
+    let detachAutocomplete = attachTagAutocomplete(textarea);
 
     textarea.addEventListener("scroll", () => {
         overlayEl.scrollTop = textarea.scrollTop;
@@ -203,16 +211,34 @@ export function enhanceTextarea(textarea) {
     });
     resizeObserver.observe(textarea);
 
+    // When the textarea leaves the DOM, drop the overlay and the
+    // autocomplete but keep the textarea registered: ComfyUI reuses the
+    // same element when a workflow tab is shown again.
     const parentObserver = new MutationObserver(() => {
         if (!document.contains(textarea)) {
             overlayEl.remove();
-            detachAutocomplete();
-            resizeObserver.disconnect();
+            detachAutocomplete?.();
+            detachAutocomplete = null;
             parentObserver.disconnect();
         }
     });
 
-    parentObserver.observe(textarea.parentNode, {
-        childList: true,
-    });
+    const attach = () => {
+        if (textarea.previousSibling !== overlayEl) {
+            textarea.parentNode.insertBefore(overlayEl, textarea);
+        }
+        if (!detachAutocomplete) {
+            detachAutocomplete = attachTagAutocomplete(textarea);
+        }
+        parentObserver.disconnect();
+        parentObserver.observe(textarea.parentNode, { childList: true });
+        setOverlayPosition(textarea, overlayEl);
+        setOverlayStyle(textarea, overlayEl);
+        syncText(textarea, overlayEl);
+        overlayEl.scrollTop = textarea.scrollTop;
+        overlayEl.scrollLeft = textarea.scrollLeft;
+    };
+
+    enhancedTextareas.set(textarea, { attach });
+    parentObserver.observe(textarea.parentNode, { childList: true });
 }
